@@ -1,8 +1,8 @@
-const User = require('../models/User');
+const { User } = require('../models');
 
 const authorize = (roles) => async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id);
+    const user = await User.findByPk(req.user.id);
 
     if (!roles.includes(user.role)) {
       return res.status(401).json({ msg: 'Not authorized' });

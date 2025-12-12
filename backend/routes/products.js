@@ -3,15 +3,20 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const authorize = require('../middleware/roles');
 const { check, validationResult } = require('express-validator');
-const Product = require('../models/Product');
-const User = require('../models/User');
+const { Product, User } = require('../models');
 
 // @route   GET api/products
 // @desc    Get all products
 // @access  Public
 router.get('/', async (req, res) => {
   try {
-    const products = await Product.find().populate('farmer', 'name');
+    const products = await Product.findAll({
+      include: [{
+        model: User,
+        as: 'farmer',
+        attributes: ['name']
+      }]
+    });
     res.json(products);
   } catch (err) {
     console.error(err.message);
@@ -43,16 +48,15 @@ router.post(
     const { name, description, price, quantity } = req.body;
 
     try {
-      const newProduct = new Product({
+      const newProduct = await Product.create({
         name,
         description,
         price,
         quantity,
-        farmer: req.user.id,
+        farmerId: req.user.id,
       });
 
-      const product = await newProduct.save();
-      res.json(product);
+      res.json(newProduct);
     } catch (err) {
       console.error(err.message);
       res.status(500).send('Server Error');
@@ -67,22 +71,23 @@ router.put('/:id', auth, async (req, res) => {
   const { name, description, price, quantity } = req.body;
 
   try {
-    let product = await Product.findById(req.params.id);
+    let product = await Product.findByPk(req.params.id);
 
     if (!product) {
       return res.status(404).json({ msg: 'Product not found' });
     }
 
     // Ensure the user updating the product is the farmer who created it
-    if (product.farmer.toString() !== req.user.id) {
+    if (product.farmerId !== req.user.id) {
       return res.status(401).json({ msg: 'Not authorized' });
     }
 
-    product = await Product.findByIdAndUpdate(
-      req.params.id,
-      { $set: { name, description, price, quantity } },
-      { new: true }
-    );
+    product.name = name;
+    product.description = description;
+    product.price = price;
+    product.quantity = quantity;
+
+    await product.save();
 
     res.json(product);
   } catch (err) {
@@ -96,18 +101,18 @@ router.put('/:id', auth, async (req, res) => {
 // @access  Private (Farmer)
 router.delete('/:id', auth, async (req, res) => {
   try {
-    let product = await Product.findById(req.params.id);
+    let product = await Product.findByPk(req.params.id);
 
     if (!product) {
       return res.status(404).json({ msg: 'Product not found' });
     }
 
     // Ensure the user deleting the product is the farmer who created it
-    if (product.farmer.toString() !== req.user.id) {
+    if (product.farmerId !== req.user.id) {
       return res.status(401).json({ msg: 'Not authorized' });
     }
 
-    await Product.findByIdAndDelete(req.params.id);
+    await product.destroy();
 
     res.json({ msg: 'Product removed' });
   } catch (err) {

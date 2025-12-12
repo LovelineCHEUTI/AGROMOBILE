@@ -3,7 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { check, validationResult } = require('express-validator');
-const User = require('../models/User');
+const { User } = require('../models');
 
 // @route   POST api/auth/register
 // @desc    Register user
@@ -24,23 +24,21 @@ router.post(
     const { name, email, password, role } = req.body;
 
     try {
-      let user = await User.findOne({ email });
+      let user = await User.findOne({ where: { email } });
 
       if (user) {
         return res.status(400).json({ msg: 'User already exists' });
       }
 
-      user = new User({
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+
+      user = await User.create({
         name,
         email,
-        password,
+        password: hashedPassword,
         role,
       });
-
-      const salt = await bcrypt.genSalt(10);
-      user.password = await bcrypt.hash(password, salt);
-
-      await user.save();
 
       const payload = {
         user: {
@@ -82,7 +80,7 @@ router.post(
     const { email, password } = req.body;
 
     try {
-      let user = await User.findOne({ email });
+      let user = await User.findOne({ where: { email } });
 
       if (!user) {
         return res.status(400).json({ msg: 'Invalid Credentials' });

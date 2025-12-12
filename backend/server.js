@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const mongoose = require('mongoose');
+const { sequelize } = require('./models');
 require('dotenv').config();
 
 const app = express();
@@ -8,10 +8,13 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI)
-.then(() => console.log('MongoDB Connected'))
-.catch(err => console.log(err));
+// Connect to PostgreSQL
+sequelize.authenticate()
+  .then(() => {
+    console.log('PostgreSQL Connected');
+    return sequelize.sync();
+  })
+  .catch(err => console.log('Error: ' + err));
 
 app.get('/', (req, res) => {
   res.send('TERRABIA backend is running!');
