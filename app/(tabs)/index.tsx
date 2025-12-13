@@ -1,9 +1,10 @@
 // screens/HomeScreen.js
+import { Link } from "expo-router";
 import React from "react";
 import { ScrollView, View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
 import { FontAwesome5 as Icon } from "@expo/vector-icons";
 
-export default function HomeScreen({ navigation }) {
+export default function HomeScreen() {
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
@@ -23,21 +24,23 @@ export default function HomeScreen({ navigation }) {
         </Text>
 
         <View style={styles.heroButtons}>
-          <TouchableOpacity
-            style={styles.btnPrimary}
-            onPress={() => navigation.navigate("Explore")}
-          >
-            <Icon name="play-circle" size={16} color="#fff" />
-            <Text style={styles.btnText}> Get Started</Text>
-          </TouchableOpacity>
+          <Link href="/(tabs)/explore" asChild>
+            <TouchableOpacity
+              style={styles.btnPrimary}
+            >
+              <Icon name="play-circle" size={16} color="#fff" />
+              <Text style={styles.btnText}> Get Started</Text>
+            </TouchableOpacity>
+          </Link>
 
-          <TouchableOpacity
-            style={styles.btnSecondary}
-            onPress={() => navigation.navigate("Admin")}
-          >
-            <Icon name="sign-in-alt" size={16} color="#1a237e" />
-            <Text style={styles.btnSecondaryText}> Sign in</Text>
-          </TouchableOpacity>
+          <Link href="/admin" asChild>
+            <TouchableOpacity
+              style={styles.btnSecondary}
+            >
+              <Icon name="sign-in-alt" size={16} color="#1a237e" />
+              <Text style={styles.btnSecondaryText}> Sign in</Text>
+            </TouchableOpacity>
+          </Link>
         </View>
 
         <Image
@@ -97,13 +100,14 @@ export default function HomeScreen({ navigation }) {
           gestion pour superviser la plateforme, gérer les utilisateurs et
           configurer les paramètres système.
         </Text>
-        <TouchableOpacity
-          style={styles.adminBtn}
-          onPress={() => navigation.navigate("Admin")}
-        >
-          <Icon name="sign-in-alt" size={16} color="#1a237e" />
-          <Text style={styles.adminBtnText}> Connexion Admin</Text>
-        </TouchableOpacity>
+        <Link href="/admin" asChild>
+          <TouchableOpacity
+            style={styles.adminBtn}
+          >
+            <Icon name="sign-in-alt" size={16} color="#1a237e" />
+            <Text style={styles.adminBtnText}> Connexion Admin</Text>
+          </TouchableOpacity>
+        </Link>
       </View>
 
       {/* Footer */}
